@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NyayaSetu AI" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>NyayaSetu AI — RHC & Supreme Court Live Legal Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Cpath d='M50 18v64M26 34h48M26 34l-10 22h20L26 34zm48 0l-10 22h20L74 34zM34 82h32' stroke='%23d97706' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f172a'/%3E%3Cpath d='M90 32v116M46 62h88M46 62L28 102h36L46 62zm88 0l-18 40h36l-18-40zM60 148h60' stroke='%23f59e0b' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --primary: #0f172a;
+      --primary-light: #1e293b;
+      --accent: #b45309;
+      --accent-bg: #fef3c7;
+      --accent-hover: #92400e;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: grid;
+      place-items: center;
+      color: #fbbf24;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .api-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .api-badge:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .nav-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 68px;
+      z-index: 40;
+    }
+
+    .nav-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 12px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    main {
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid #86efac;
+      background: var(--success-bg);
+      color: var(--success);
+      cursor: pointer;
+    }
+
+    .search-toggle.off {
+      border-color: var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip.selected {
+      background: var(--accent-bg);
+      border-color: #f59e0b;
+      color: var(--accent-hover);
+    }
+
+    .chat-box {
+      height: 410px;
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--surface-alt);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      max-width: 90%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .msg.user .msg-meta {
+      color: #cbd5e1;
+    }
+
+    .msg-content h3, .msg-content h4 {
+      margin: 8px 0 4px;
+      font-size: 0.93rem;
+      color: var(--primary);
+    }
+
+    .msg-content ul {
+      padding-left: 18px;
+      margin: 6px 0;
+    }
+
+    .msg-content li {
+      margin-bottom: 4px;
+    }
+
+    .sources-wrap {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sources-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--accent);
+      width: 100%;
+    }
+
+    .source-link {
+      font-size: 0.72rem;
+      text-decoration: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 4px 9px;
+      border-radius: 7px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .source-link:hover {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .speak-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--primary);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .speak-btn:hover {
+      background: var(--accent-bg);
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .quick-btn {
+      white-space: nowrap;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .input-bar {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    textarea, input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 10px 15px;
+      border-radius: 11px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-mic {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .btn-mic.listening {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #dc2626;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .brief-output {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .brief-output h3, .brief-output h4 {
+      color: var(--primary);
+      margin: 10px 0 4px;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 11px;
+    }
+
+    .portal-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      background: var(--surface-alt);
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.2s;
+    }
+
+    .portal-card:hover {
+      border-color: var(--accent);
+    }
+
+    .portal-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .portal-card h4 {
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    .portal-card p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    pre.code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 13px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .helper-note {
+      background: var(--success-bg);
+      color: #14532d;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.79rem;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .brand p { display: none; }
+      .chat-box { height: 360px; }
+      .tab-btn { font-size: 0.78rem; padding: 8px 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18M5 7h14M5 7l-3 6h6l-3-6zm14 0l-3 6h6l-3-6zM8 21h8"/>
+          </svg>
+        </div>
+        <div>
+          <h1>NyayaSetu AI</h1>
+          <p>RHC (Jodhpur &amp; Jaipur) + Supreme Court Live Legal Assistant</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="api-badge" id="openSettingsBtn" type="button">
+          <span class="status-dot" id="apiDot"></span>
+          <span id="apiStatusText">Server AI Ready</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <button class="tab-btn active" data-tab="chatTab" type="button">Voice &amp; Chat</button>
+      <button class="tab-btn" data-tab="summaryTab" type="button">Case Summary</button>
+      <button class="tab-btn" data-tab="portalsTab" type="button">Portals &amp; Script</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- TAB 1: VOICE & CHAT RESEARCH -->
+    <section id="chatTab" class="tab-panel active">
+      <div class="card">
+        <div class="section-title">
+          <span>Court Bench &amp; Live Web Search</span>
+          <div class="controls-row">
+            <button id="webSearchToggle" class="search-toggle" type="button" title="Toggle Live Google Search Grounding">
+              <span>● Live Web Search: ON</span>
+            </button>
+            <select id="voiceLang" style="width: auto; padding: 5px 9px; font-size: 0.78rem;">
+              <option value="hi-IN">Voice: Hindi (hi-IN)</option>
+              <option value="en-IN">Voice: Indian English (en-IN)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chip-row" id="benchChips">
+          <button class="chip selected" data-bench="Rajasthan High Court (Jodhpur & Jaipur) & Supreme Court" type="button">All Courts (RHC + SC)</button>
+          <button class="chip" data-bench="Rajasthan High Court, Principal Seat at Jodhpur" type="button">RHC Jodhpur Bench</button>
+          <button class="chip" data-bench="Rajasthan High Court, Jaipur Bench" type="button">RHC Jaipur Bench</button>
+          <button class="chip" data-bench="Supreme Court of India" type="button">Supreme Court</button>
+        </div>
+
+        <div class="chat-box" id="chatBox">
+          <div class="msg ai">
+            <div class="msg-meta">
+              <span>NyayaSetu AI • Ready to Use</span>
+              <button class="speak-btn" onclick="speakText(this.parentElement.nextElementSibling.innerText)" type="button">Listen</button>
+            </div>
+            <div class="msg-content">
+              Namaste! <strong>NyayaSetu AI</strong> seedha chalne ke liye taiyar hai—kisi ko bhi alag se API key daalne ki zaroorat nahi hai.<br><br>
+              Neeche <strong>Mic button</strong> dabakar Hindi mein bolein ya <strong>Rajasthan High Court (Jodhpur &amp; Jaipur)</strong> aur <strong>Supreme Court</strong> ke judgments, legal principles, sections, aur courtroom arguments poochhein.
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="quick-btn" type="button" onclick="useQuickPrompt('Rajasthan High Court Jodhpur bench ke recent service matter judgments aur transfer stay principles Hindi arguments ke saath batao.')">RHC Jodhpur Transfer &amp; Stay</button>
+          <button class="quick-btn" type="button" onclick="useQuickPrompt('Service matters me seniority aur selection scale (9, 18, 27 years) par Rajasthan High Court aur Supreme Court ke landmark judgments batao.')">Seniority &amp; Selection Scale</button>
+          <button class="quick-btn" type="button" onclick="useQuickPrompt('Supreme Court ke latest judgments aur principles BNSS Section 482 anticipatory bail par summarize karo.')">SC Anticipatory Bail (BNSS 482)</button>
+          <button class="quick-btn" type="button" onclick="useQuickPrompt('RHC Jodhpur bench me interim stay application par Hindi me effective courtroom arguments kaise rakhein?')">Hindi Courtroom Arguments</button>
+        </div>
+
+        <div class="input-bar">
+          <button class="btn btn-mic" id="micBtn" type="button" title="Speak Legal Query">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </button>
+          <textarea id="chatInput" rows="2" placeholder="Judgment name, party, section, ya legal issue bolein ya likhein..."></textarea>
+          <button class="btn btn-primary" id="sendBtn" type="button">Search &amp; Ask</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CASE SUMMARY & LAWS ANALYZER -->
+    <section id="summaryTab" class="tab-panel">
+      <div class="card">
+        <div class="section-title">
+          <span>RHC App / Order PDF Summarize Karein</span>
+          <select id="briefLang" style="width: auto; padding: 5px 9px; font-size: 0.78rem;">
+            <option value="Hindi + English Legal Terms">Output: Hindi + Legal English</option>
+            <option value="Formal Legal English">Output: Formal English</option>
+            <option value="Pure Hindi">Output: Hindi</option>
+          </select>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center;">
+          <label class="btn btn-outline" style="cursor: pointer;">
+            Upload RHC / SC PDF
+            <input type="file" id="pdfUpload" accept=".pdf,.txt,application/pdf,text/plain" style="display: none;" />
+          </label>
+          <span id="pdfStatus" style="font-size: 0.8rem; color: var(--text-muted);">RHC app se Save ki hui PDF file upload karein ya neeche text paste karein.</span>
+        </div>
+
+        <textarea id="caseText" rows="7" placeholder="Yahan High Court ya Supreme Court ke order ka text, petition ke facts, ya impugned order details paste karein..."></textarea>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+          <button class="btn btn-accent" id="analyzeBtn" type="button">Generate Structured Case Brief</button>
+          <button class="btn btn-outline" id="speakBriefBtn" type="button">Listen Brief</button>
+          <button class="btn btn-outline" id="copyBriefBtn" type="button">Copy Brief</button>
+          <button class="btn btn-outline" id="downloadBriefBtn" type="button">Download .TXT</button>
+        </div>
+
+        <div id="briefOutput" class="brief-output" style="display: none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: OFFICIAL PORTALS & PC AUTO-FETCHER -->
+    <section id="portalsTab" class="tab-panel">
+      <div class="card">
+        <div class="section-title">
+          <span>Official Rajasthan High Court &amp; Supreme Court Portals</span>
+        </div>
+        <div class="portal-grid">
+          <a class="portal-card" href="https://hcraj.nic.in/hcraj/" target="_blank" rel="noopener">
+            <span class="portal-tag">RHC Official</span>
+            <h4>Rajasthan High Court (hcraj.nic.in)</h4>
+            <p>Jodhpur Principal Seat aur Jaipur Bench ke orders, judgments, cause lists aur case status.</p>
+          </a>
+          <a class="portal-card" href="https://judgments.ecourts.gov.in/pdfsearch/" target="_blank" rel="noopener">
+            <span class="portal-tag">Free Judgment Search</span>
+            <h4>eCourts Judgment Portal</h4>
+            <p>Free text search se High Court aur Supreme Court ke reportable judgments PDF me download karein.</p>
+          </a>
+          <a class="portal-card" href="https://www.sci.gov.in/" target="_blank" rel="noopener">
+            <span class="portal-tag">Apex Court</span>
+            <h4>Supreme Court of India (sci.gov.in)</h4>
+            <p>Daily orders, reportable judgments, e-SCR search aur constitution bench updates.</p>
+          </a>
+          <a class="portal-card" href="https://www.indiacode.nic.in/" target="_blank" rel="noopener">
+            <span class="portal-tag">Bare Acts</span>
+            <h4>India Code &amp; State Acts</h4>
+            <p>Central aur Rajasthan State Acts (BNS, BNSS, BSA, Rajasthan Service Rules) ke updated sections.</p>
+          </a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Windows PC Auto-Summarizer Python Script</span>
+          <button class="btn btn-outline" type="button" onclick="copyPythonScript()">Copy Code</button>
+        </div>
+        <p style="font-size: 0.83rem; color: var(--text-muted);">
+          Windows laptop par downloaded RHC/SC PDFs ko ek saath summarize karne ke liye:
+        </p>
+        <pre class="code-block" id="pythonCodeBlock">import os, glob
+import pypdf
+from google import genai
+
+# Install: pip install google-genai pypdf
+client = genai.Client(api_key="YOUR_GEMINI_API_KEY")
+
+PDF_FOLDER = "./RHC_SC_Orders"
+os.makedirs(PDF_FOLDER, exist_ok=True)
+
+for pdf_path in glob.glob(os.path.join(PDF_FOLDER, "*.pdf")):
+    reader = pypdf.PdfReader(pdf_path)
+    full_text = "\n".join(page.extract_text() or "" for page in reader.pages)
+    prompt = f"""Analyze this Indian Court Order (RHC Jodhpur/Jaipur or Supreme Court).
+Provide:
+1. Case Title, Bench & Date
+2. Legal Issues & Applicable Statutes/Rules
+3. Ratio Decidendi & Operative Direction
+4. Key Oral Argument Points in Hindi
+
+Order Text:
+{full_text[:28000]}"""
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt
+    )
+    out_file = pdf_path.replace(".pdf", "_SUMMARY.txt")
+    with open(out_file, "w", encoding="utf-8") as f:
+        f.write(response.text)
+    print("Saved:", out_file)</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- SERVER STATUS & OPTIONAL OVERRIDE MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>Shared Server AI Mode</h3>
+      <div class="helper-note">
+        <strong>No Key Needed:</strong> Yeh app secure Netlify backend se juda hai, isliye aap aur aapke colleagues bina kisi API key ke seedha is app ko use kar sakte hain.
+      </div>
+      <p>Optional: Agar aap apni alag personal Gemini API key use karna chahein, toh neeche paste kar sakte hain (khali chhodne par server key chalegi):</p>
+      <input type="password" id="apiKeyInput" placeholder="Optional personal key (AIzaSy...)" />
+      <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px;">
+        <button class="btn btn-outline" id="clearKeyBtn" type="button">Use Server Key</button>
+        <button class="btn btn-outline" id="closeModalBtn" type="button">Close</button>
+        <button class="btn btn-primary" id="saveKeyBtn" type="button">Save Override</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    let selectedBench = "Rajasthan High Court (Jodhpur & Jaipur) & Supreme Court";
+    let liveWebSearchEnabled = true;
+    let lastBriefRawText = "";
+    const STORAGE_KEY = "nyayasetu_optional_override_key";
+
+    // Tab Navigation
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Bench Selection
+    document.querySelectorAll("#benchChips .chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#benchChips .chip").forEach(c => c.classList.remove("selected"));
+        chip.classList.add("selected");
+        selectedBench = chip.dataset.bench;
+      });
+    });
+
+    // Live Web Search Toggle
+    const searchToggleBtn = document.getElementById("webSearchToggle");
+    searchToggleBtn.addEventListener("click", () => {
+      liveWebSearchEnabled = !liveWebSearchEnabled;
+      if (liveWebSearchEnabled) {
+        searchToggleBtn.classList.remove("off");
+        searchToggleBtn.innerHTML = "<span>● Live Web Search: ON</span>";
+      } else {
+        searchToggleBtn.classList.add("off");
+        searchToggleBtn.innerHTML = "<span>○ Live Web Search: OFF</span>";
+      }
+    });
+
+    function updateApiStatus() {
+      const key = localStorage.getItem(STORAGE_KEY);
+      const txt = document.getElementById("apiStatusText");
+      txt.textContent = (key && key.trim().length > 10) ? "Personal Key Active" : "Server AI Ready";
+    }
+    updateApiStatus();
+
+    const modal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").onclick = () => {
+      document.getElementById("apiKeyInput").value = localStorage.getItem(STORAGE_KEY) || "";
+      modal.classList.add("open");
+    };
+    document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
+    document.getElementById("saveKeyBtn").onclick = () => {
+      const val = document.getElementById("apiKeyInput").value.trim();
+      if (val) {
+        localStorage.setItem(STORAGE_KEY, val);
+        updateApiStatus();
+        modal.classList.remove("open");
+      }
+    };
+    document.getElementById("clearKeyBtn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("apiKeyInput").value = "";
+      updateApiStatus();
+      modal.classList.remove("open");
+    };
+
+    // Text to Speech
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("Aapke browser me voice readout support uplabdh nahi hai.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[#*`]/g, "").trim();
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.lang = document.getElementById("voiceLang").value || "hi-IN";
+      utterance.rate = 0.98;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Speech Recognition
+    const micBtn = document.getElementById("micBtn");
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      micBtn.addEventListener("click", () => {
+        recognition.lang = document.getElementById("voiceLang").value || "hi-IN";
+        try {
+          recognition.start();
+          micBtn.classList.add("listening");
+        } catch (e) {
+          recognition.stop();
+          micBtn.classList.remove("listening");
+        }
+      });
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById("chatInput").value = transcript;
+        micBtn.classList.remove("listening");
+        handleSend();
+      };
+
+      recognition.onerror = () => micBtn.classList.remove("listening");
+      recognition.onend = () => micBtn.classList.remove("listening");
+    } else {
+      micBtn.addEventListener("click", () => {
+        alert("Voice input ke liye Safari ya Chrome browser use karein.");
+      });
+    }
+
+    function useQuickPrompt(text) {
+      document.getElementById("chatInput").value = text;
+      handleSend();
+    }
+
+    function formatMarkdownSimple(md) {
+      return md
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/^### (.*$)/gim, "<h4>$1</h4>")
+        .replace(/^## (.*$)/gim, "<h3>$1</h3>")
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/^\* (.*$)/gim, "<li>$1</li>")
+        .replace(/^- (.*$)/gim, "<li>$1</li>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function appendMessage(role, contentHtml, rawText) {
+      const box = document.getElementById("chatBox");
+      const wrapper = document.createElement("div");
+      wrapper.className = "msg " + role;
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.innerHTML = `<span>${role === "user" ? "Aap" : "NyayaSetu AI (" + selectedBench.split(" ")[0] + ")"}</span>`;
+
+      if (role === "ai") {
+        const listenBtn = document.createElement("button");
+        listenBtn.className = "speak-btn";
+        listenBtn.type = "button";
+        listenBtn.textContent = "Listen";
+        listenBtn.onclick = () => speakText(rawText);
+        meta.appendChild(listenBtn);
+      }
+
+      const body = document.createElement("div");
+      body.className = "msg-content";
+      body.innerHTML = contentHtml;
+
+      wrapper.appendChild(meta);
+      wrapper.appendChild(body);
+      box.appendChild(wrapper);
+      box.scrollTop = box.scrollHeight;
+      return body;
+    }
+
+    function renderGroundingSources(containerEl, groundingMetadata) {
+      const chunks = groundingMetadata?.groundingChunks || [];
+      const seen = new Set();
+      const webLinks = [];
+      for (const c of chunks) {
+        if (c.web?.uri && !seen.has(c.web.uri)) {
+          seen.add(c.web.uri);
+          webLinks.push({ uri: c.web.uri, title: c.web.title || "Reference Source" });
+        }
+      }
+      if (!webLinks.length) return;
+
+      const wrap = document.createElement("div");
+      wrap.className = "sources-wrap";
+      const label = document.createElement("div");
+      label.className = "sources-label";
+      label.textContent = "Verified Web Sources & Judgment Links:";
+      wrap.appendChild(label);
+
+      webLinks.slice(0, 5).forEach(item => {
+        const a = document.createElement("a");
+        a.className = "source-link";
+        a.href = item.uri;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = item.title;
+        wrap.appendChild(a);
+      });
+      containerEl.appendChild(wrap);
+    }
+
+    async function callGeminiAPI(promptText, systemInstruction, useSearch = false) {
+      const overrideKey = localStorage.getItem(STORAGE_KEY);
+
+      // If user explicitly set a personal key override, use direct call
+      if (overrideKey && overrideKey.trim().length > 10) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(overrideKey.trim())}`;
+        const basePayload = {
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: "user", parts: [{ text: promptText }] }],
+          generationConfig: { temperature: 0.25 }
+        };
+        if (useSearch) {
+          try {
+            const sRes = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ ...basePayload, tools: [{ google_search: {} }] })
+            });
+            if (sRes.ok) {
+              const data = await sRes.json();
+              const candidate = data.candidates?.[0];
+              return {
+                text: candidate?.content?.parts?.map(p => p.text || "").join("") || "No response generated.",
+                groundingMetadata: candidate?.groundingMetadata || null
+              };
+            }
+          } catch (e) {}
+        }
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(basePayload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "API request failed");
+        const candidate = data.candidates?.[0];
+        return {
+          text: candidate?.content?.parts?.map(p => p.text || "").join("") || "No response generated.",
+          groundingMetadata: candidate?.groundingMetadata || null
+        };
+      }
+
+      // Default: Call secure Netlify Backend Function (key hidden on server)
+      const backendRes = await fetch("/.netlify/functions/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ promptText, systemInstruction, useSearch })
+      });
+
+      const contentType = backendRes.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error("Backend function active nahi hai. Kripya GitHub ya Netlify CLI se deploy karein aur GEMINI_API_KEY set karein.");
+      }
+
+      const data = await backendRes.json();
+      if (!backendRes.ok) {
+        throw new Error(data.error || "Server AI request failed");
+      }
+      return data;
+    }
+
+    async function handleSend() {
+      const input = document.getElementById("chatInput");
+      const query = input.value.trim();
+      if (!query) return;
+
+      input.value = "";
+      appendMessage("user", formatMarkdownSimple(query), query);
+
+      const statusMsg = liveWebSearchEnabled
+        ? "<em>Live Web Search se RHC / Supreme Court judgments aur legal points dhoondhe ja rahe hain...</em>"
+        : "<em>Legal database aur statutory principles analyze kiye ja rahe hain...</em>";
+      const aiMsgBody = appendMessage("ai", statusMsg, "");
+
+      const systemPrompt = `You are NyayaSetu AI, an expert Indian legal research assistant for advocates practicing at the Rajasthan High Court (Principal Seat at Jodhpur & Jaipur Bench) and the Supreme Court of India.
+Target Court/Bench: ${selectedBench}.
+When web search is enabled, search for real judgments, recent orders, case titles, statutory rules, and established legal principles relevant to the query.
+Always structure your answer clearly with:
+1. Relevant Judgments / Case Law (mention Court, Bench, Case Name & Ratio; never invent citation numbers if unverified).
+2. Applicable Statutory Provisions / Rules (Constitution, BNS/BNSS/BSA, CPC, Rajasthan Service Rules, etc.).
+3. Practical Courtroom Argument Points (include clear Hindi/Hinglish oral submission points when helpful).`;
+
+      try {
+        const result = await callGeminiAPI(query, systemPrompt, liveWebSearchEnabled);
+        if (result) {
+          aiMsgBody.innerHTML = formatMarkdownSimple(result.text);
+          if (result.groundingMetadata) {
+            renderGroundingSources(aiMsgBody, result.groundingMetadata);
+          }
+          aiMsgBody.parentElement.querySelector(".speak-btn").onclick = () => speakText(result.text);
+        }
+      } catch (err) {
+        aiMsgBody.innerHTML = `<span style="color:#b91c1c;"><strong>Error:</strong> ${err.message}</span>`;
+      }
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", handleSend);
+    document.getElementById("chatInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+
+    // PDF / Text File Upload
+    document.getElementById("pdfUpload").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const status = document.getElementById("pdfStatus");
+      status.textContent = `Reading ${file.name}...`;
+
+      try {
+        if (file.name.toLowerCase().endsWith(".txt")) {
+          const text = await file.text();
+          document.getElementById("caseText").value = text;
+          status.textContent = `Loaded: ${file.name}`;
+        } else {
+          if (!window.pdfjsLib) {
+            status.textContent = "PDF reader load nahi hua; text copy-paste karein.";
+            return;
+          }
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          let extracted = "";
+          const maxPages = Math.min(pdf.numPages, 30);
+          for (let i = 1; i <= maxPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            extracted += content.items.map(item => item.str).join(" ") + "\n\n";
+          }
+          document.getElementById("caseText").value = extracted.trim();
+          status.textContent = `Extracted ${maxPages} pages from ${file.name}`;
+        }
+      } catch (err) {
+        status.textContent = "PDF read karne me dikkat aayi: " + err.message;
+      }
+    });
+
+    // Case Brief Generator
+    document.getElementById("analyzeBtn").addEventListener("click", async () => {
+      const rawText = document.getElementById("caseText").value.trim();
+      const outBox = document.getElementById("briefOutput");
+      if (!rawText) {
+        alert("Pehle RHC app se save ki hui PDF upload karein ya order ka text paste karein.");
+        return;
+      }
+
+      outBox.style.display = "block";
+      outBox.innerHTML = "<em>Structured Case Brief taiyar ho raha hai...</em>";
+      const lang = document.getElementById("briefLang").value;
+
+      const sysPrompt = `You are an expert legal brief writer for advocates practicing at the Rajasthan High Court (Jodhpur & Jaipur) and Supreme Court of India. Language preference: ${lang}.
+Produce a clean, structured 6-section legal brief:
+1. CASE TITLE, COURT / BENCH & PROCEDURAL POSTURE
+2. MATERIAL FACTS IN BRIEF
+3. CORE LEGAL ISSUES FRAMED
+4. APPLICABLE STATUTES, ARTICLES & SERVICE/PROCEDURAL RULES
+5. RATIO DECIDENDI & OPERATIVE DIRECTION
+6. KEY COURTROOM ARGUMENT POINTS (for oral submissions)`;
+
+      try {
+        const result = await callGeminiAPI(rawText.slice(0, 35000), sysPrompt, false);
+        if (result) {
+          lastBriefRawText = result.text;
+          outBox.innerHTML = formatMarkdownSimple(result.text);
+        }
+      } catch (err) {
+        outBox.innerHTML = `<span style="color:#b91c1c;"><strong>Error:</strong> ${err.message}</span>`;
+      }
+    });
+
+    document.getElementById("speakBriefBtn").addEventListener("click", () => {
+      if (lastBriefRawText) speakText(lastBriefRawText);
+    });
+
+    document.getElementById("copyBriefBtn").addEventListener("click", () => {
+      const text = lastBriefRawText || document.getElementById("briefOutput").innerText;
+      if (text) {
+        navigator.clipboard.writeText(text);
+        alert("Case brief copy ho gaya!");
+      }
+    });
+
+    document.getElementById("downloadBriefBtn").addEventListener("click", () => {
+      const text = lastBriefRawText || document.getElementById("briefOutput").innerText;
+      if (!text) return;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "NyayaSetu_Case_Brief.txt";
+      a.click();
+    });
+
+    function copyPythonScript() {
+      const code = document.getElementById("pythonCodeBlock").textContent;
+      navigator.clipboard.writeText(code);
+      alert("Python auto-fetcher code copy ho gaya!");
+    }
+  </script>
+</body>
+</html>
