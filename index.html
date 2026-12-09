@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="VidhiSetu AI" />
   <meta name="theme-color" content="#0f172a" />
-  <title>VidhiSetu AI v2.0 — RHC & Rajasthan Legal Assistant</title>
+  <title>VidhiSetu AI v2.1 — RHC & Rajasthan Legal Assistant</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root { --bg:#f8fafc; --surface:#fff; --alt:#f1f5f9; --pri:#0f172a; --acc:#d97706; --acc-bg:#fef3c7; --bdr:#e2e8f0; --txt:#0f172a; --mut:#64748b; --err:#dc2626; }
@@ -28,7 +28,8 @@
     .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-bottom:10px; }
     .s-btn { padding:6px 11px; border-radius:99px; font-size:11.5px; font-weight:600; border:1px solid #86efac; background:#dcfce7; color:#166534; cursor:pointer; }
     .s-btn.off { border-color:var(--bdr); background:var(--alt); color:var(--mut); }
-    select, input, textarea { border:1px solid var(--bdr); border-radius:10px; padding:8px 11px; font-size:13px; background:var(--surface); color:var(--txt); outline:none; }
+    select, input, textarea { border:1px solid var(--bdr); border-radius:10px; padding:8px 11px; font-size:13px; background:var(--surface); color:var(--txt); outline:none; width:100%; }
+    .row select { width:auto; }
     .courts, .chips { display:flex; gap:6px; overflow-x:auto; flex-wrap:wrap; }
     .chips { flex-wrap:nowrap; padding-bottom:4px; }
     .c-pill { padding:6px 11px; border-radius:99px; border:1px solid var(--bdr); background:var(--alt); font-size:12px; cursor:pointer; }
@@ -40,7 +41,7 @@
     .msg.ai { background:var(--alt); border:1px solid var(--bdr); width:100%; }
     .msg.error { background:#fef2f2; border-color:#fecaca; color:var(--err); }
     .ai-hdr { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid var(--bdr); font-size:11.5px; font-weight:600; color:var(--mut); }
-    .m-btn { padding:4px 8px; border-radius:6px; border:1px solid var(--bdr); background:#fff; font-size:11px; font-weight:600; cursor:pointer; }
+    .m-btn { padding:4px 8px; border-radius:6px; border:1px solid var(--bdr); background:#fff; font-size:11px; font-weight:600; cursor:pointer; width:auto; }
     .ai-txt { white-space:pre-wrap; font-size:13.8px; }
     .in-bar { display:flex; gap:8px; align-items:flex-end; background:var(--surface); border:1px solid var(--bdr); border-radius:14px; padding:8px; }
     .mic { width:42px; height:42px; border-radius:10px; border:1px solid var(--bdr); background:var(--alt); font-size:18px; cursor:pointer; flex-shrink:0; }
@@ -64,7 +65,7 @@
     <div class="brand-icon">⚖️</div>
     <div>
       <div class="brand-title" id="appTitle">VidhiSetu AI</div>
-      <div class="brand-sub">Rajasthan High Court & Service Law • v2.0</div>
+      <div class="brand-sub">Rajasthan High Court & Service Law • v2.1</div>
     </div>
   </div>
   <div class="pill">● Server AI Ready</div>
@@ -72,7 +73,7 @@
 
 <nav class="tabs">
   <button class="tab-btn active" onclick="openTab('chatTab',this)">Voice & Chat</button>
-  <button class="tab-btn" onclick="openTab('draftTab',this)">RHC Drafting</button>
+  <button class="tab-btn" onclick="openTab('draftTab',this)">RHC Drafting (35+)</button>
   <button class="tab-btn" onclick="openTab('sumTab',this)">Case Summary</button>
   <button class="tab-btn" onclick="openTab('setTab',this)">Portals & Settings</button>
 </nav>
@@ -114,28 +115,72 @@
 
   <section id="draftTab" class="panel">
     <div class="card">
-      <div class="fg"><label>Draft Type (RHC Format)</label>
+      <div class="fg"><label>Draft Type (35+ RHC, Service, Criminal & Civil Formats)</label>
         <select id="dType">
-          <option value="Reply to Writ Petition on behalf of State of Rajasthan / Department">Reply to Writ Petition (State / Dept.)</option>
-          <option value="S.B. Civil Writ Petition (Service / Transfer Matter)">S.B. Civil Writ Petition (Service / Transfer)</option>
-          <option value="Stay Application / Application for Vacating Interim Stay">Stay Application / Vacating Stay</option>
-          <option value="Supporting Affidavit / Counter Affidavit">Affidavit / Counter Affidavit</option>
-          <option value="Hindi Courtroom Oral Arguments & Rejoinder Points">Hindi Courtroom Arguments Notes</option>
+          <optgroup label="1. Writ & Service Litigation (RHC)">
+            <option value="Reply to Writ Petition on behalf of State of Rajasthan / Department">Reply to Writ Petition (State / Dept.)</option>
+            <option value="S.B. Civil Writ Petition under Article 226 of the Constitution of India (Service / Transfer Matter)">S.B. Civil Writ Petition (Service / Transfer)</option>
+            <option value="Rejoinder to Reply on behalf of Petitioner">Rejoinder to Reply (Petitioner)</option>
+            <option value="Additional Affidavit / Sur-Rejoinder on behalf of Respondents">Additional Affidavit / Sur-Rejoinder</option>
+            <option value="Application under Article 226(3) of the Constitution of India for Vacating Ex-Parte Interim Stay Order">Application for Vacating Stay — Art. 226(3)</option>
+            <option value="Stay Application for Interim Relief under Article 226">Stay Application (Interim Relief)</option>
+            <option value="Application for Early Hearing / Preponement of Date">Application for Early Hearing / Listing</option>
+            <option value="Application for Taking Additional Documents on Record">Application for Taking Documents on Record</option>
+            <option value="Application under Order 1 Rule 10 CPC for Impleadment / Deletion of Party">Impleadment / Deletion of Party (O.1 R.10)</option>
+            <option value="Application under Order 22 Rule 3/4 CPC for Substitution of Legal Representatives">Substitution of Legal Representatives (O.22)</option>
+            <option value="Application under Section 5 of Limitation Act for Condonation of Delay">Condonation of Delay (Sec. 5 Limitation Act)</option>
+            <option value="Caveat Petition under Section 148-A CPC">Caveat Petition (Sec. 148-A CPC)</option>
+          </optgroup>
+          <optgroup label="2. Appeals, Contempt & Review (RHC)">
+            <option value="D.B. Civil Special Appeal (Writ) under Rule 134 of Rajasthan High Court Rules">D.B. Civil Special Appeal (Writ)</option>
+            <option value="S.B. Civil Contempt Petition under Section 12 of Contempt of Courts Act read with Article 215">S.B. Civil Contempt Petition</option>
+            <option value="Reply to Contempt Petition & Compliance Report on behalf of State Officers">Reply to Contempt Petition / Compliance Report</option>
+            <option value="Review Petition under Order 47 Rule 1 CPC read with Article 226">Review Petition (Order 47 Rule 1)</option>
+            <option value="Restoration Application for Recalling Dismissal in Default Order">Restoration Application (Dismissed in Default)</option>
+            <option value="S.B. Civil Misc. Appeal (CMA)">S.B. Civil Misc. Appeal (CMA)</option>
+            <option value="S.B. Civil First Appeal / Second Appeal under Section 96 / 100 CPC">S.B. Civil First / Second Appeal</option>
+            <option value="S.B. Civil Revision Petition under Section 115 CPC">S.B. Civil Revision Petition (Sec. 115 CPC)</option>
+          </optgroup>
+          <optgroup label="3. Criminal Matters (RHC & Sessions Court)">
+            <option value="S.B. Criminal Misc. Bail Application under Section 483 BNSS (439 CrPC)">Regular Bail Application (Sec. 483 BNSS / 439 CrPC)</option>
+            <option value="S.B. Criminal Misc. Anticipatory Bail Application under Section 482 BNSS (438 CrPC)">Anticipatory Bail (Sec. 482 BNSS / 438 CrPC)</option>
+            <option value="S.B. Criminal Misc. Petition under Section 528 BNSS (482 CrPC) for Quashing FIR">FIR Quashing Petition (Sec. 528 BNSS / 482 CrPC)</option>
+            <option value="S.B. Criminal Appeal with Application for Suspension of Sentence under Section 430 BNSS (389 CrPC)">Criminal Appeal & Suspension of Sentence</option>
+            <option value="S.B. Criminal Revision Petition under Section 438/442 BNSS (397/401 CrPC)">Criminal Revision Petition</option>
+            <option value="Criminal Bail Application before Sessions Judge under Section 483 BNSS">Sessions Court Bail Application</option>
+          </optgroup>
+          <optgroup label="4. Civil, Legal Notices & Departmental">
+            <option value="Notice for Demand of Justice prior to filing Writ Petition">Notice for Demand of Justice (Before Writ)</option>
+            <option value="Legal Notice under Section 80 CPC / General Legal Notice">Legal Notice (Sec. 80 CPC / General)</option>
+            <option value="Reply to Legal Notice">Reply to Legal Notice</option>
+            <option value="Reply to Charge-Sheet / Show Cause Notice under Rajasthan CCA Rules 1958">Reply to CCA Show-Cause / Charge-Sheet</option>
+            <option value="Departmental Appeal / Review Petition under Rajasthan CCA Rules 1958 / RSR">Departmental Appeal / Representation (RSR/CCA)</option>
+            <option value="Civil Suit Plaint & Application for Temporary Injunction under Order 39 Rule 1 & 2 CPC">Civil Suit Plaint & Temporary Injunction (O.39)</option>
+            <option value="Written Statement (Jawab Dava) in Civil Suit">Written Statement (Jawab Dava)</option>
+          </optgroup>
+          <optgroup label="5. Arguments & Custom Draft">
+            <option value="Written Submissions, Brief Synopsis & Compilation of Case Laws">Written Submissions & Brief Synopsis</option>
+            <option value="Hindi Courtroom Oral Arguments & Rejoinder Notes">Hindi Courtroom Oral Arguments Notes</option>
+            <option value="Custom Legal Draft as specified in Facts box">Custom Draft (Apni Marzi Ka Draft)</option>
+          </optgroup>
         </select>
       </div>
-      <div class="fg"><label>Bench Selection</label>
+      <div class="fg"><label>Court / Forum Selection</label>
         <select id="dBench">
           <option value="IN THE HIGH COURT OF JUDICATURE FOR RAJASTHAN AT JODHPUR">RHC Principal Seat at Jodhpur</option>
           <option value="IN THE HIGH COURT OF JUDICATURE FOR RAJASTHAN BENCH AT JAIPUR">RHC Bench at Jaipur</option>
+          <option value="IN THE COURT OF DISTRICT & SESSIONS JUDGE, JODHPUR">District & Sessions Court, Jodhpur</option>
+          <option value="BEFORE THE APPELLATE / DISCIPLINARY AUTHORITY, GOVERNMENT OF RAJASTHAN">Departmental / Appellate Authority (Rajasthan)</option>
+          <option value="LEGAL NOTICE / REPRESENTATION">Legal Notice / Representation Format</option>
         </select>
       </div>
       <div class="fg"><label>Parties / Case Title (Optional)</label><input type="text" id="dParties" placeholder="e.g., Ramesh Kumar vs. State of Rajasthan & Ors." /></div>
-      <div class="fg"><label>Facts, Order Date & Grounds</label>
-        <div style="display:flex;gap:8px;"><textarea id="dFacts" rows="4" style="flex:1;" placeholder="Impugned order date, posting place, service rule ya defense facts likhein..."></textarea><button class="mic" onclick="micIn('dFacts')">🎤</button></div>
+      <div class="fg"><label>Facts, Order Date & Grounds (Custom draft ke liye draft ka naam bhi likh sakte hain)</label>
+        <div style="display:flex;gap:8px;"><textarea id="dFacts" rows="4" style="flex:1;" placeholder="Impugned order date, posting place, FIR/Case No., service rule ya defense facts likhein..."></textarea><button class="mic" onclick="micIn('dFacts')">🎤</button></div>
       </div>
       <button class="p-btn" id="dBtn" style="width:100%;" onclick="genDraft()">Generate RHC Draft & Hindi Arguments</button>
       <div class="out-box" id="dOut" style="display:none;">
-        <div class="ai-hdr"><span>Generated RHC Draft</span><div><button class="m-btn" onclick="speak(this)">Listen</button> <button class="m-btn" onclick="copyTxt(this)">Copy</button> <button class="m-btn" onclick="downloadWord()">Download Word</button></div></div>
+        <div class="ai-hdr"><span>Generated Legal Draft</span><div><button class="m-btn" onclick="speak(this)">Listen</button> <button class="m-btn" onclick="copyTxt(this)">Copy</button> <button class="m-btn" onclick="downloadWord()">Download Word</button></div></div>
         <div class="ai-txt" id="dTxt"></div>
       </div>
     </div>
@@ -175,7 +220,7 @@
 <script>
   if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   let liveSearch = true, court = "All Courts (RHC + Supreme Court)";
-  const WELCOME = "Namaste! VidhiSetu AI v2.0 ready hai. Rajasthan High Court (Jodhpur/Jaipur), Service Rules, Transfer Stay, Seniority, Pay Fixation, ya Hindi Courtroom Arguments poochhein.";
+  const WELCOME = "Namaste! VidhiSetu AI v2.1 ready hai (35+ Legal Drafts ke saath). Rajasthan High Court, Service Rules, Criminal/Civil Drafting, ya Hindi Courtroom Arguments poochhein.";
 
   window.addEventListener("DOMContentLoaded", () => {
     const n = localStorage.getItem("custom_app_name");
@@ -189,7 +234,7 @@
     const box = document.getElementById("chatBox");
     box.innerHTML = "";
     const saved = JSON.parse(localStorage.getItem("vs_chat_v2") || "[]");
-    if (!saved.length) renderMsg(WELCOME, "ai", "VidhiSetu AI v2.0 (Rajasthan)", false);
+    if (!saved.length) renderMsg(WELCOME, "ai", "VidhiSetu AI v2.1 (Rajasthan)", false);
     else saved.forEach(m => renderMsg(m.text, m.type, m.meta, false));
 
     const lastDraft = localStorage.getItem("vs_draft_v2");
@@ -317,8 +362,8 @@
     const btn = document.getElementById("dBtn"), box = document.getElementById("dOut"), txt = document.getElementById("dTxt");
     btn.disabled = true; btn.textContent = "Draft Taiyar Ho Raha Hai..."; box.style.display = "block"; txt.textContent = "RHC format mein draft ban raha hai...";
     try {
-      const p = `Court: ${document.getElementById("dBench").value}\nType: ${document.getElementById("dType").value}\nTitle: ${document.getElementById("dParties").value || "Petitioner vs. State of Rajasthan"}\nFacts: ${facts}`;
-      const res = await askAI(p, "Senior RHC Jodhpur advocate. Draft formal Indian High Court English pleading (Cause Title, Para-wise Reply/Grounds, Prayer, Verification) followed by Hindi Courtroom Oral Submissions. Never fabricate citations.", false);
+      const p = `Forum/Court: ${document.getElementById("dBench").value}\nDraft Type: ${document.getElementById("dType").value}\nParties/Title: ${document.getElementById("dParties").value || "Petitioner vs. State of Rajasthan & Ors."}\nFacts & Grounds: ${facts}`;
+      const res = await askAI(p, "Senior Rajasthan High Court & Sessions Court advocate. Draft complete, formal Indian legal pleading in proper court format (Cause Title, Index/Synopsis if applicable, Para-wise Facts & Legal Grounds with exact statutory provisions like Constitution Art. 226/227, CPC, BNSS, RSR, CCA Rules, Prayer, and Verification/Affidavit) in formal English, followed by a clear section of Hindi Courtroom Oral Arguments & Submissions. Never fabricate case citations.", false);
       txt.textContent = res;
       localStorage.setItem("vs_draft_v2", res);
     } catch (e) { txt.textContent = "Error: " + e.message; }
