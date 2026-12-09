@@ -6,7 +6,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="VidhiSetu AI" />
   <meta name="theme-color" content="#0f172a" />
-  <title>VidhiSetu AI — RHC & Rajasthan Legal Assistant</title>
+  <title>VidhiSetu AI v2.0 — RHC & Rajasthan Legal Assistant</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root { --bg:#f8fafc; --surface:#fff; --alt:#f1f5f9; --pri:#0f172a; --acc:#d97706; --acc-bg:#fef3c7; --bdr:#e2e8f0; --txt:#0f172a; --mut:#64748b; --err:#dc2626; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
@@ -24,8 +25,8 @@
     .panel { display:none; flex-direction:column; gap:12px; }
     .panel.active { display:flex; }
     .card { background:var(--surface); border:1px solid var(--bdr); border-radius:14px; padding:12px; }
-    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px; }
-    .s-btn { padding:6px 12px; border-radius:99px; font-size:12px; font-weight:600; border:1px solid #86efac; background:#dcfce7; color:#166534; cursor:pointer; }
+    .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:space-between; margin-bottom:10px; }
+    .s-btn { padding:6px 11px; border-radius:99px; font-size:11.5px; font-weight:600; border:1px solid #86efac; background:#dcfce7; color:#166534; cursor:pointer; }
     .s-btn.off { border-color:var(--bdr); background:var(--alt); color:var(--mut); }
     select, input, textarea { border:1px solid var(--bdr); border-radius:10px; padding:8px 11px; font-size:13px; background:var(--surface); color:var(--txt); outline:none; }
     .courts, .chips { display:flex; gap:6px; overflow-x:auto; flex-wrap:wrap; }
@@ -38,8 +39,8 @@
     .msg.user { align-self:flex-end; background:var(--pri); color:#fff; max-width:88%; }
     .msg.ai { background:var(--alt); border:1px solid var(--bdr); width:100%; }
     .msg.error { background:#fef2f2; border-color:#fecaca; color:var(--err); }
-    .ai-hdr { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid var(--bdr); font-size:11.5px; font-weight:600; color:var(--mut); }
-    .m-btn { padding:4px 9px; border-radius:6px; border:1px solid var(--bdr); background:#fff; font-size:11.5px; font-weight:600; cursor:pointer; }
+    .ai-hdr { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:8px; padding-bottom:6px; border-bottom:1px solid var(--bdr); font-size:11.5px; font-weight:600; color:var(--mut); }
+    .m-btn { padding:4px 8px; border-radius:6px; border:1px solid var(--bdr); background:#fff; font-size:11px; font-weight:600; cursor:pointer; }
     .ai-txt { white-space:pre-wrap; font-size:13.8px; }
     .in-bar { display:flex; gap:8px; align-items:flex-end; background:var(--surface); border:1px solid var(--bdr); border-radius:14px; padding:8px; }
     .mic { width:42px; height:42px; border-radius:10px; border:1px solid var(--bdr); background:var(--alt); font-size:18px; cursor:pointer; flex-shrink:0; }
@@ -54,6 +55,7 @@
     .tag { display:inline-block; font-size:10.5px; font-weight:700; background:var(--acc-bg); color:#92400e; padding:2px 8px; border-radius:99px; margin-bottom:6px; }
     .p-card h4 { font-size:14px; margin-bottom:4px; }
     .p-card p { font-size:12px; color:var(--mut); line-height:1.4; }
+    .upload-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--alt); border:1px dashed var(--acc); border-radius:10px; padding:9px 12px; margin-bottom:10px; }
   </style>
 </head>
 <body>
@@ -62,7 +64,7 @@
     <div class="brand-icon">⚖️</div>
     <div>
       <div class="brand-title" id="appTitle">VidhiSetu AI</div>
-      <div class="brand-sub">Rajasthan High Court & Service Law</div>
+      <div class="brand-sub">Rajasthan High Court & Service Law • v2.0</div>
     </div>
   </div>
   <div class="pill">● Server AI Ready</div>
@@ -79,8 +81,11 @@
   <section id="chatTab" class="panel active">
     <div class="card">
       <div class="row">
-        <button id="sBtn" class="s-btn" onclick="toggleSearch()">● Live Web Search: ON</button>
-        <select id="vLang"><option value="hi-IN">Voice: Hindi (hi-IN)</option><option value="en-IN">Voice: English (en-IN)</option></select>
+        <button id="sBtn" class="s-btn" onclick="toggleSearch()">● Live Search: ON</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="vLang"><option value="hi-IN">Hindi (hi-IN)</option><option value="en-IN">English (en-IN)</option></select>
+          <button class="m-btn" onclick="clearChat()">Clear Chat</button>
+        </div>
       </div>
       <div class="courts">
         <button class="c-pill active" onclick="setCourt('All Courts (RHC + Supreme Court)',this)">All Courts (RHC + SC)</button>
@@ -90,25 +95,20 @@
       </div>
     </div>
 
-    <div class="chat-box" id="chatBox">
-      <div class="msg ai">
-        <div class="ai-hdr"><span>VidhiSetu AI (Rajasthan)</span><div><button class="m-btn" onclick="speak(this)">Listen</button> <button class="m-btn" onclick="copyTxt(this)">Copy Text</button></div></div>
-        <div class="ai-txt">Namaste! Rajasthan High Court (Jodhpur/Jaipur), Service Rules, Transfer Stay, Seniority, Pay Fixation, ya Hindi Courtroom Arguments poochhein.</div>
-      </div>
-    </div>
+    <div class="chat-box" id="chatBox"></div>
 
     <div class="chips">
-      <button class="chip" onclick="qAsk('Rajasthan High Court Jodhpur bench ke recent service matter judgments aur transfer stay principles Hindi courtroom arguments ke saath batao.')">RHC Jodhpur Transfer & Stay</button>
-      <button class="chip" onclick="qAsk('Rajasthan Service Rules ke tahat Seniority, Absorption aur inter-se seniority disputes par RHC ke landmark judgments aur Hindi arguments batao.')">Seniority & Absorption</button>
-      <button class="chip" onclick="qAsk('Rajasthan mein 9, 18, 27 Selection Scale aur Pay Fixation recovery (Rafiq Masih / RHC rulings) par Hindi arguments batao.')">Selection Scale (9-18-27)</button>
-      <button class="chip" onclick="qAsk('Rajasthan CCA Rules 1958 ke Rule 16 aur Rule 17 enquiry, suspension review aur charge-sheet defense par RHC judgments aur Hindi arguments batao.')">Rajasthan CCA Rules 1958</button>
+      <button class="chip" onclick="qAsk('Rajasthan High Court Jodhpur bench ke service matter transfer stay principles Hindi courtroom arguments ke saath batao.')">RHC Jodhpur Transfer & Stay</button>
+      <button class="chip" onclick="qAsk('Rajasthan Service Rules ke tahat Seniority, Absorption aur inter-se seniority disputes par legal principles aur Hindi arguments batao.')">Seniority & Absorption</button>
+      <button class="chip" onclick="qAsk('Rajasthan mein 9, 18, 27 Selection Scale aur Pay Fixation recovery (Rafiq Masih principles) par Hindi arguments batao.')">Selection Scale (9-18-27)</button>
+      <button class="chip" onclick="qAsk('Rajasthan CCA Rules 1958 ke Rule 16 aur Rule 17 enquiry, suspension review aur charge-sheet defense par Hindi arguments batao.')">Rajasthan CCA Rules 1958</button>
       <button class="chip" onclick="qAsk('Service writ petition mein Alternative Remedy, Delay & Laches aur Interim Stay vacating ke strong grounds Hindi arguments ke saath batao.')">Writ Maintainability & Stay Vacating</button>
     </div>
 
     <div class="in-bar">
       <button class="mic" onclick="micIn('chatIn')">🎤</button>
       <textarea id="chatIn" rows="1" placeholder="Judgment, section, service rule, ya Hindi argument poochhein..."></textarea>
-      <button class="p-btn" id="sendBtn" onclick="sendChat()">Search & Ask</button>
+      <button class="p-btn" id="sendBtn" onclick="sendChat()">Ask AI</button>
     </div>
   </section>
 
@@ -135,7 +135,7 @@
       </div>
       <button class="p-btn" id="dBtn" style="width:100%;" onclick="genDraft()">Generate RHC Draft & Hindi Arguments</button>
       <div class="out-box" id="dOut" style="display:none;">
-        <div class="ai-hdr"><span>Generated RHC Pleading Draft</span><div><button class="m-btn" onclick="speak(this)">Listen</button> <button class="m-btn" onclick="copyTxt(this)">Copy Draft</button></div></div>
+        <div class="ai-hdr"><span>Generated RHC Draft</span><div><button class="m-btn" onclick="speak(this)">Listen</button> <button class="m-btn" onclick="copyTxt(this)">Copy</button> <button class="m-btn" onclick="downloadWord()">Download Word</button></div></div>
         <div class="ai-txt" id="dTxt"></div>
       </div>
     </div>
@@ -143,10 +143,14 @@
 
   <section id="sumTab" class="panel">
     <div class="card">
-      <div class="fg"><label>Order, Judgment ya Petition Text Paste Karein</label><textarea id="sIn" rows="6" placeholder="Kisi bhi court order, judgment ya petition ke paragraphs yahan paste karein..."></textarea></div>
+      <div class="upload-bar">
+        <span id="pdfStatus" style="font-size:12px;font-weight:600;color:#92400e;">📄 PDF ya Text File Upload Karein:</span>
+        <label class="m-btn" style="background:#fffbeb;border-color:#d97706;color:#92400e;">Choose PDF<input type="file" id="pdfIn" accept=".pdf,.txt,application/pdf,text/plain" style="display:none;" onchange="readPdfFile(this)" /></label>
+      </div>
+      <div class="fg"><label>Ya Order / Judgment Text Paste Karein</label><textarea id="sIn" rows="6" placeholder="PDF upload karne par text yahan apne aap aa jayega, ya seedha paste karein..."></textarea></div>
       <button class="p-btn" id="sumBtn" style="width:100%;" onclick="sumCase()">Summarize & Extract Hindi Arguments</button>
       <div class="out-box" id="sOut" style="display:none;">
-        <div class="ai-hdr"><span>Case Brief & Argument Points</span><div><button class="m-btn" onclick="speak(this)">Listen</button> <button class="m-btn" onclick="copyTxt(this)">Copy Text</button></div></div>
+        <div class="ai-hdr"><span>Case Brief & Arguments</span><div><button class="m-btn" onclick="speak(this)">Listen</button> <button class="m-btn" onclick="copyTxt(this)">Copy</button> <button class="m-btn" onclick="verifyCite(this)">Verify</button></div></div>
         <div class="ai-txt" id="sTxt"></div>
       </div>
     </div>
@@ -163,19 +167,50 @@
     </div>
     <div class="card">
       <div class="fg"><label>App Display Name</label><div style="display:flex;gap:8px;"><input type="text" id="nameIn" style="flex:1;" placeholder="VidhiSetu AI" /><button class="p-btn" onclick="saveName()">Save Name</button></div></div>
-      <div class="fg" style="margin:0;"><label>Optional Personal Gemini API Key (Shared Server pehle se active hai)</label><div style="display:flex;gap:8px;"><input type="password" id="keyIn" style="flex:1;" placeholder="AIzaSy... (Khali chhodein)" /><button class="m-btn" onclick="saveKey()">Save Key</button></div></div>
+      <div class="fg" style="margin:0;"><label>Optional Personal Gemini API Key (Shared Server active hai)</label><div style="display:flex;gap:8px;"><input type="password" id="keyIn" style="flex:1;" placeholder="AIzaSy... (Khali chhodein)" /><button class="m-btn" onclick="saveKey()">Save Key</button></div></div>
     </div>
   </section>
 </main>
 
 <script>
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   let liveSearch = true, court = "All Courts (RHC + Supreme Court)";
+  const WELCOME = "Namaste! VidhiSetu AI v2.0 ready hai. Rajasthan High Court (Jodhpur/Jaipur), Service Rules, Transfer Stay, Seniority, Pay Fixation, ya Hindi Courtroom Arguments poochhein.";
+
   window.addEventListener("DOMContentLoaded", () => {
     const n = localStorage.getItem("custom_app_name");
     if (n) { document.getElementById("appTitle").textContent = n; document.title = n; document.getElementById("nameIn").value = n; }
     const k = localStorage.getItem("nyayasetu_override_key");
     if (k) document.getElementById("keyIn").value = k;
+    loadHistory();
   });
+
+  function loadHistory() {
+    const box = document.getElementById("chatBox");
+    box.innerHTML = "";
+    const saved = JSON.parse(localStorage.getItem("vs_chat_v2") || "[]");
+    if (!saved.length) renderMsg(WELCOME, "ai", "VidhiSetu AI v2.0 (Rajasthan)", false);
+    else saved.forEach(m => renderMsg(m.text, m.type, m.meta, false));
+
+    const lastDraft = localStorage.getItem("vs_draft_v2");
+    if (lastDraft) {
+      document.getElementById("dOut").style.display = "block";
+      document.getElementById("dTxt").textContent = lastDraft;
+    }
+  }
+
+  function saveToHistory(text, type, meta) {
+    const saved = JSON.parse(localStorage.getItem("vs_chat_v2") || "[]");
+    saved.push({ text, type, meta });
+    if (saved.length > 40) saved.splice(0, saved.length - 40);
+    localStorage.setItem("vs_chat_v2", JSON.stringify(saved));
+  }
+
+  function clearChat() {
+    localStorage.removeItem("vs_chat_v2");
+    loadHistory();
+  }
+
   function saveName() {
     const v = document.getElementById("nameIn").value.trim();
     if (v) { localStorage.setItem("custom_app_name", v); document.getElementById("appTitle").textContent = v; document.title = v; alert("Naam save ho gaya: " + v); }
@@ -193,7 +228,7 @@
   function toggleSearch() {
     liveSearch = !liveSearch;
     const b = document.getElementById("sBtn");
-    b.textContent = liveSearch ? "● Live Web Search: ON" : "○ Live Web Search: OFF";
+    b.textContent = liveSearch ? "● Live Search: ON" : "○ Live Search: OFF";
     b.classList.toggle("off", !liveSearch);
   }
   function setCourt(c, b) {
@@ -201,6 +236,28 @@
     document.querySelectorAll(".c-pill").forEach(x => x.classList.remove("active"));
     b.classList.add("active");
   }
+
+  async function fetchServer(promptText, systemInstruction, useSearch, timeoutMs) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const r = await fetch("/.netlify/functions/gemini", {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
+        body: JSON.stringify({ promptText, systemInstruction, useSearch, liveSearch: useSearch })
+      });
+      clearTimeout(timer);
+      const raw = await r.text();
+      let d;
+      try { d = JSON.parse(raw); } catch (e) { throw new Error("TIMEOUT"); }
+      if (!r.ok) throw new Error(d?.error || "Server Error");
+      return d.text || d.reply || d.answer || d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "Khali jawab aaya.";
+    } catch (err) {
+      clearTimeout(timer);
+      if (err.name === "AbortError") throw new Error("TIMEOUT");
+      throw err;
+    }
+  }
+
   async function askAI(promptText, systemInstruction, useSearch) {
     const key = (localStorage.getItem("nyayasetu_override_key") || "").trim();
     if (key.length > 10) {
@@ -211,36 +268,49 @@
       if (!r.ok) throw new Error(d?.error?.message || "API Error");
       return d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "Koi jawab nahi mila.";
     }
-    const r = await fetch("/.netlify/functions/gemini", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ promptText, systemInstruction, useSearch, liveSearch: useSearch }) });
-    const raw = await r.text();
-    let d;
-    try { d = JSON.parse(raw); } catch (e) { throw new Error("Server ko 10 second se zyada samay laga. Upar 'Live Web Search: ON' par tap karke OFF karein aur dobara poochhein."); }
-    if (!r.ok) throw new Error(d?.error || "Server Error");
-    return d.text || d.reply || d.answer || d?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "Khali jawab aaya.";
+    try {
+      const fastPrompt = useSearch ? promptText + "\n(Keep answer concise under 250 words for fast response.)" : promptText;
+      return await fetchServer(fastPrompt, systemInstruction, useSearch, useSearch ? 8500 : 12000);
+    } catch (e) {
+      if (useSearch && e.message === "TIMEOUT") {
+        const fastRep = await fetchServer(promptText, systemInstruction, false, 12000);
+        return "⚡ [Fast Mode — 10s limit se bachne ke liye bina web search ke turant jawab]\n\n" + fastRep;
+      }
+      throw e;
+    }
   }
-  function addMsg(txt, type) {
+
+  function renderMsg(txt, type, meta, save = true) {
     const box = document.getElementById("chatBox"), div = document.createElement("div");
     div.className = "msg " + type;
+    const title = meta || `${document.getElementById("appTitle").textContent} (${court})`;
     if (type === "user") div.textContent = txt;
     else {
-      div.innerHTML = `<div class="ai-hdr"><span>${document.getElementById("appTitle").textContent} (${court})</span><div><button class="m-btn" onclick="speak(this)">Listen</button> <button class="m-btn" onclick="copyTxt(this)">Copy Text</button></div></div><div class="ai-txt"></div>`;
+      div.innerHTML = `<div class="ai-hdr"><span>${title}</span><div><button class="m-btn" onclick="speak(this)">Listen</button> <button class="m-btn" onclick="copyTxt(this)">Copy</button> <button class="m-btn" onclick="verifyCite(this)">Verify</button></div></div><div class="ai-txt"></div>`;
       div.querySelector(".ai-txt").textContent = txt;
     }
-    box.appendChild(div); box.scrollTop = box.scrollHeight; return div;
+    box.appendChild(div); box.scrollTop = box.scrollHeight;
+    if (save) saveToHistory(txt, type, title);
+    return div;
   }
+
   function qAsk(q) { document.getElementById("chatIn").value = q; sendChat(); }
   async function sendChat() {
     const inp = document.getElementById("chatIn"), q = inp.value.trim();
     if (!q) return;
-    inp.value = ""; addMsg(q, "user");
-    const ld = addMsg("Soch raha hoon aur legal provisions check kar raha hoon...", "ai"), btn = document.getElementById("sendBtn");
-    btn.disabled = true;
+    inp.value = ""; renderMsg(q, "user", "", true);
+    const meta = `${document.getElementById("appTitle").textContent} (${court})`;
+    const ld = renderMsg("Soch raha hoon aur legal provisions check kar raha hoon...", "ai", meta, false);
+    const btn = document.getElementById("sendBtn"); btn.disabled = true;
     try {
-      const rep = await askAI(q, `Expert Indian legal assistant for Rajasthan High Court (Jodhpur & Jaipur), Supreme Court, Rajasthan Service Rules (RSR), CCA Rules 1958, transfer/seniority/selection scale writ litigation. Focus: ${court}. Give accurate rules, precedents (never invent citations), and Hindi courtroom oral arguments in clean plain text.`, liveSearch);
+      const sys = `Expert Indian legal assistant for Rajasthan High Court (Jodhpur & Jaipur), Supreme Court, Rajasthan Service Rules (RSR), CCA Rules 1958, transfer/seniority/selection scale writ litigation. Focus: ${court}. STRICT RULE: Never invent, guess, or mix up case citation numbers or dates; if not 100% sure of exact citation, state the statutory rule/principle and write '[Citation Verify Karein]'. Provide Hindi courtroom oral arguments in clean plain text.`;
+      const rep = await askAI(q, sys, liveSearch);
       ld.querySelector(".ai-txt").textContent = rep;
+      saveToHistory(rep, "ai", meta);
     } catch (e) { ld.classList.add("error"); ld.querySelector(".ai-txt").textContent = "Error: " + e.message; }
     finally { btn.disabled = false; }
   }
+
   async function genDraft() {
     const facts = document.getElementById("dFacts").value.trim();
     if (!facts) return alert("Kripya facts ya order ki jaankari likhein.");
@@ -248,19 +318,63 @@
     btn.disabled = true; btn.textContent = "Draft Taiyar Ho Raha Hai..."; box.style.display = "block"; txt.textContent = "RHC format mein draft ban raha hai...";
     try {
       const p = `Court: ${document.getElementById("dBench").value}\nType: ${document.getElementById("dType").value}\nTitle: ${document.getElementById("dParties").value || "Petitioner vs. State of Rajasthan"}\nFacts: ${facts}`;
-      txt.textContent = await askAI(p, "Senior RHC Jodhpur advocate. Draft formal Indian High Court English pleading (Cause Title, Para-wise Reply/Grounds, Prayer, Verification) followed by Hindi Courtroom Oral Submissions.", false);
+      const res = await askAI(p, "Senior RHC Jodhpur advocate. Draft formal Indian High Court English pleading (Cause Title, Para-wise Reply/Grounds, Prayer, Verification) followed by Hindi Courtroom Oral Submissions. Never fabricate citations.", false);
+      txt.textContent = res;
+      localStorage.setItem("vs_draft_v2", res);
     } catch (e) { txt.textContent = "Error: " + e.message; }
     finally { btn.disabled = false; btn.textContent = "Generate RHC Draft & Hindi Arguments"; }
   }
+
+  function downloadWord() {
+    const content = document.getElementById("dTxt").textContent;
+    if (!content) return;
+    const escaped = content.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+    const html = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>@page Section1 { size: 8.5in 14.0in; margin: 1.3in 1.2in 1.5in 1.5in; } div.Section1 { page: Section1; font-family: 'Cambria Math', Cambria, serif; font-size: 14pt; line-height: 1.5; }</style></head><body><div class='Section1'>${escaped}</div></body></html>`;
+    const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "RHC_Draft.doc";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+
+  async function readPdfFile(inp) {
+    const file = inp.files[0]; if (!file) return;
+    const st = document.getElementById("pdfStatus"), box = document.getElementById("sIn");
+    st.textContent = "⏳ File padhi ja rahi hai...";
+    try {
+      if (file.name.toLowerCase().endsWith(".txt")) {
+        box.value = await file.text();
+        st.textContent = "✅ Text File Loaded — Ab Summarize dabayein";
+      } else {
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        let full = "";
+        const maxP = Math.min(pdf.numPages, 15);
+        for (let i = 1; i <= maxP; i++) {
+          const page = await pdf.getPage(i);
+          const tc = await page.getTextContent();
+          full += tc.items.map(x => x.str).join(" ") + "\n\n";
+        }
+        box.value = full.trim();
+        st.textContent = `✅ PDF Loaded (${maxP} pages) — Ab Summarize dabayein`;
+      }
+    } catch (e) { st.textContent = "❌ PDF nahi padh paya, text paste karein."; }
+  }
+
   async function sumCase() {
-    const raw = document.getElementById("sIn").value.trim();
-    if (!raw) return alert("Kripya order ya judgment text paste karein.");
+    const raw = document.getElementById("sIn").value.trim().slice(0, 12000);
+    if (!raw) return alert("Kripya PDF upload karein ya order text paste karein.");
     const btn = document.getElementById("sumBtn"), box = document.getElementById("sOut"), txt = document.getElementById("sTxt");
     btn.disabled = true; btn.textContent = "Summarizing..."; box.style.display = "block"; txt.textContent = "Summary taiyar ho rahi hai...";
-    try { txt.textContent = await askAI(raw, "Summarize Indian court order/petition into: 1) Brief Facts, 2) Core Issue, 3) Ratio/Order, 4) Hindi Courtroom Arguments.", false); }
+    try { txt.textContent = await askAI(raw, "Summarize Indian court order/petition into: 1) Brief Facts, 2) Core Legal Issue, 3) Held / Ratio, 4) Hindi Courtroom Arguments. Never fabricate citations.", false); }
     catch (e) { txt.textContent = "Error: " + e.message; }
     finally { btn.disabled = false; btn.textContent = "Summarize & Extract Hindi Arguments"; }
   }
+
+  function verifyCite(btn) {
+    const t = btn.closest(".msg,.out-box").querySelector(".ai-txt").textContent;
+    const q = encodeURIComponent(t.slice(0, 140).replace(/\s+/g, " ") + " Rajasthan High Court");
+    window.open("https://www.google.com/search?q=" + q, "_blank");
+  }
+
   function copyTxt(btn) {
     const t = btn.closest(".msg,.out-box").querySelector(".ai-txt").textContent;
     if (navigator.clipboard && window.isSecureContext) {
@@ -278,7 +392,12 @@
     if (speechSynthesis.speaking) { speechSynthesis.cancel(); btn.textContent = "Listen"; return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(btn.closest(".msg,.out-box").querySelector(".ai-txt").textContent.replace(/[#*_`>-]/g, " "));
-    u.lang = document.getElementById("vLang").value || "hi-IN";
+    const lang = document.getElementById("vLang").value || "hi-IN";
+    u.lang = lang;
+    const vs = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+    const best = vs.find(v => /lekha|rishi|isha|enhanced|premium/i.test(v.name)) || vs[0];
+    if (best) u.voice = best;
+    u.rate = 0.96;
     u.onend = () => btn.textContent = "Listen"; btn.textContent = "Stop"; speechSynthesis.speak(u);
   }
   function micIn(id) {
